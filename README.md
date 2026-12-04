@@ -1,41 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GitHub Random Repository Finder
 
-## Getting Started
+A small Next.js app that picks a random GitHub repository based on a programming
+language and a minimum star count.
 
-First, run the development server:
+## Features
+
+- Filter repositories by programming language
+- Filter by minimum stars (`10+`, `100+`, `1,000+`, `10,000+`)
+- Pick from a valid random results page, including for narrow filters
+- Show a clear error when the GitHub API cannot be reached
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
-<img width="1456" height="821" alt="image" src="https://github.com/user-attachments/assets/7ad9ed68-f584-4c08-8e51-af4a3ba9eb60" />
 
-<img width="1269" height="800" alt="image" src="https://github.com/user-attachments/assets/3d93e7e9-16ca-44e9-96f3-b7cb3689a365" />
+Open [http://localhost:3000](http://localhost:3000).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## GitHub token
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+A token is optional for local development, but strongly recommended. Without a
+token, GitHub limits the Search API to 10 requests per minute per IP address.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a token at [github.com/settings/tokens](https://github.com/settings/tokens).
+   No scopes are required for searching public repositories.
+2. Create `.env.local`:
 
-## Learn More
+```bash
+GITHUB_TOKEN=ghp_your_token_here
+```
 
-To learn more about Next.js, take a look at the following resources:
+3. Restart the dev server.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+You can use `.env.example` as a template. The API route only sends the
+`Authorization` header when `GITHUB_TOKEN` is set, so the app also works without
+a token (subject to the lower rate limit).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment
 
-## Deploy on Vercel
+When deploying to Vercel, add `GITHUB_TOKEN` under **Project Settings →
+Environment Variables** and redeploy. If the token is missing or invalid, the
+API returns a `401 Bad credentials` error and the UI displays the failure.
 
-Check you [Roadmap.sh](https://roadmap.sh/projects/github-random-repo) to get your career path.
+## Scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run dev    # start the development server
+npm run build  # create a production build
+npm run start  # start the production server
+npm run lint   # run ESLint
+```

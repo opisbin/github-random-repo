@@ -14,6 +14,7 @@ interface Repository {
 export default function RandomFinder() {
   const [repo, setRepo] = useState<Repository | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState({
     language: "JavaScript",
     stars: "0",
@@ -47,15 +48,29 @@ export default function RandomFinder() {
     stars = filters.stars
   ) => {
     setLoading(true);
+    setError(null);
+
     try {
       const response = await fetch(
         `/api/random?language=${encodeURIComponent(language)}&stars=${stars}`
       );
       const json = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          json.error ?? `Request failed with status ${response.status}`
+        );
+      }
+
       setRepo(json.repo ?? null);
     } catch (error) {
       console.error(error);
       setRepo(null);
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to fetch a repository. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -152,6 +167,22 @@ export default function RandomFinder() {
           </button>
         </div>
       </div>
+
+      {/* Error State */}
+      {error && !loading && (
+        <div
+          role="alert"
+          className="bg-[var(--surface)] border border-red-500/40 rounded-2xl p-6"
+        >
+          <h3 className="text-lg font-semibold text-red-400 mb-2">
+            Could not find a repository
+          </h3>
+          <p className="text-gray-300">{error}</p>
+          <p className="text-gray-500 text-sm mt-2">
+            Check the server&apos;s GitHub token configuration and try again.
+          </p>
+        </div>
+      )}
 
       {/* Repository Card */}
       {repo && (
@@ -254,7 +285,7 @@ export default function RandomFinder() {
       )}
 
       {/* Empty State */}
-      {!repo && !loading && (
+      {!repo && !loading && !error && (
         <div className="text-center py-12">
           <div
             className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-[var(--accent)] to-[var(--accent-secondary)] 
@@ -282,7 +313,7 @@ export default function RandomFinder() {
           </p>
           <div className="mt-6 flex justify-center items-center space-x-6">
             <a
-              href="https://github.com/opisbin/Github-Random_repo"
+              href="https://github.com/opisbin/github-random-repo"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub Profile"
