@@ -6,12 +6,26 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const language = url.searchParams.get("language") || "";
     const stars = url.searchParams.get("stars") || "0";
+    const maxStars = url.searchParams.get("maxStars") || "";
     const perPage = 30;
+
+    const parsedMinStars = Number.parseInt(stars, 10);
+    const minStars =
+      Number.isFinite(parsedMinStars) && parsedMinStars > 0 ? parsedMinStars : 0;
+    const parsedMaxStars = Number.parseInt(maxStars, 10);
+    const hasMaxStars =
+      Number.isFinite(parsedMaxStars) && parsedMaxStars > 0;
+
+    // GitHub expects a range qualifier for a max star value. Two separate
+    // "stars:" qualifiers do not work the way you would expect.
+    const starQualifier = hasMaxStars
+      ? `stars:${minStars}..${parsedMaxStars}`
+      : `stars:>=${minStars}`;
 
     // build query qualifiers
     const qualifiers = [
       language ? `language:${language}` : "",
-      `stars:>=${stars}`
+      starQualifier
     ].filter(Boolean).join(" ");
 
     // naive random page (improve per strategy B)

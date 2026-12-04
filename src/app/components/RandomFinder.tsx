@@ -17,21 +17,42 @@ export default function RandomFinder() {
   const [filters, setFilters] = useState({
     language: "JavaScript",
     stars: "0",
+    maxStars: "",
   });
 
   const languages = [
-    "JavaScript",
-    "TypeScript",
-    "Python",
-    "Java",
-    "Go",
-    "Rust",
-    "C++",
+    "C",
     "C#",
-    "Ruby",
-    "PHP",
-    "Swift",
+    "C++",
+    "Dart",
+    "Elixir",
+    "Erlang",
+    "F#",
+    "Go",
+    "Groovy",
+    "Haskell",
+    "Java",
+    "JavaScript",
+    "Julia",
     "Kotlin",
+    "Lua",
+    "MATLAB",
+    "Objective-C",
+    "Perl",
+    "PHP",
+    "PowerShell",
+    "Python",
+    "R",
+    "Ruby",
+    "Rust",
+    "Scala",
+    "Shell",
+    "Solidity",
+    "SQL",
+    "Swift",
+    "TypeScript",
+    "Visual Basic",
+    "Zig",
   ];
 
   const starOptions = [
@@ -42,15 +63,26 @@ export default function RandomFinder() {
     { label: "10000+", value: "10000" },
   ];
 
+  const maximumStarOptions = [
+    { label: "Any", value: "" },
+    { label: "≤ 100", value: "100" },
+    { label: "≤ 1,000", value: "1000" },
+    { label: "≤ 10,000", value: "10000" },
+    { label: "≤ 100,000", value: "100000" },
+    { label: "≤ 1,000,000", value: "1000000" },
+  ];
+
   const fetchRandom = async (
     language = filters.language,
-    stars = filters.stars
+    stars = filters.stars,
+    maxStars = filters.maxStars
   ) => {
     setLoading(true);
     try {
-      const response = await fetch(
-        `/api/random?language=${encodeURIComponent(language)}&stars=${stars}`
-      );
+      const params = new URLSearchParams({ language, stars });
+      if (maxStars) params.set("maxStars", maxStars);
+
+      const response = await fetch(`/api/random?${params.toString()}`);
       const json = await response.json();
       setRepo(json.repo ?? null);
     } catch (error) {
@@ -83,7 +115,7 @@ export default function RandomFinder() {
     <div className="space-y-8">
       {/* Control Panel */}
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 backdrop-blur-sm">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
           {/* Language Filter */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-gray-300">
@@ -121,6 +153,32 @@ export default function RandomFinder() {
                          focus:border-transparent transition-all duration-200"
             >
               {starOptions.map((option) => (
+                <option
+                  key={option.value}
+                  value={option.value}
+                  className="bg-[var(--surface)]"
+                >
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Maximum Stars Filter */}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-gray-300">
+              Maximum Stars
+            </label>
+            <select
+              value={filters.maxStars}
+              onChange={(e) =>
+                setFilters((prev) => ({ ...prev, maxStars: e.target.value }))
+              }
+              className="w-full px-4 py-3 bg-[var(--background)] border border-[var(--border)] rounded-lg 
+                         text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)] 
+                         focus:border-transparent transition-all duration-200"
+            >
+              {maximumStarOptions.map((option) => (
                 <option
                   key={option.value}
                   value={option.value}
